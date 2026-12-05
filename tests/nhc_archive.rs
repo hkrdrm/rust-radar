@@ -1,8 +1,8 @@
 mod common;
 
 use chrono::{DateTime, Duration, TimeZone, Utc};
-use serde_json::json;
 use rust_radar::nhc_archive::{NhcArchive, StormSnapshot, GEOMETRY_NONE};
+use serde_json::json;
 
 fn t(d: u32, h: u32) -> DateTime<Utc> {
     Utc.with_ymd_and_hms(2026, 10, d, h, 0, 0).unwrap()
@@ -94,7 +94,10 @@ fn storm_dropped_from_the_feed_is_hidden_from_then_on() {
     assert_eq!(archive.ended_at("al092026"), Some(t(8, 16)));
     assert!(archive.get("al092026", t(8, 17)).unwrap().is_none(), "ended storm still shown live");
     assert!(archive.at_time(t(8, 17)).unwrap().is_empty());
-    assert!(archive.get("al092026", t(8, 15) + Duration::minutes(30)).unwrap().is_some(), "replay before the end keeps it");
+    assert!(
+        archive.get("al092026", t(8, 15) + Duration::minutes(30)).unwrap().is_some(),
+        "replay before the end keeps it"
+    );
 
     // Seen again (e.g. regenerated): visible again.
     archive.record_active(&["al092026".to_string()], t(8, 18)).unwrap();

@@ -191,7 +191,9 @@ async fn get_tile(
     let requested = if is_latest { None } else { Some(parse_time(&time)?) };
     let archive = Arc::clone(&st.mrms);
     let t = blocking(move || match requested {
-        None => archive.latest()?.ok_or_else(|| anyhow::anyhow!(std::io::Error::new(std::io::ErrorKind::NotFound, "no radar frames yet"))),
+        None => archive
+            .latest()?
+            .ok_or_else(|| anyhow::anyhow!(std::io::Error::new(std::io::ErrorKind::NotFound, "no radar frames yet"))),
         Some(t) if archive.contains(t) => Ok(t),
         Some(t) => Err(anyhow::anyhow!(std::io::Error::new(
             std::io::ErrorKind::NotFound,

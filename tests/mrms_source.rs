@@ -21,7 +21,9 @@ const HTML: &str = r#"
 fn s3_listing(times: &[DateTime<Utc>]) -> String {
     let keys: String = times
         .iter()
-        .map(|&t| format!("<Contents><Key>CONUS/{PRODUCT}/{}/{}</Key></Contents>", t.format("%Y%m%d"), remote_file_name(t)))
+        .map(|&t| {
+            format!("<Contents><Key>CONUS/{PRODUCT}/{}/{}</Key></Contents>", t.format("%Y%m%d"), remote_file_name(t))
+        })
         .collect();
     format!("<ListBucketResult>{keys}</ListBucketResult>")
 }
@@ -109,10 +111,7 @@ async fn backfill_fetches_only_missing_frames_in_window() {
     archive.store(t(17, 10, 0), &bytes).unwrap();
     let fake = FakeFetcher::new();
     let day = NaiveDate::from_ymd_opt(2026, 10, 8).unwrap();
-    fake.ok(
-        &s3_list_url(day),
-        s3_listing(&[t(16, 30, 0), t(17, 10, 0), t(17, 20, 0), t(17, 30, 0)]),
-    );
+    fake.ok(&s3_list_url(day), s3_listing(&[t(16, 30, 0), t(17, 10, 0), t(17, 20, 0), t(17, 30, 0)]));
     fake.ok(&s3_url(t(17, 20, 0)), bytes.clone());
     fake.fail(&s3_url(t(17, 30, 0)), "404");
 

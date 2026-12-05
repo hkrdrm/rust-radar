@@ -59,10 +59,8 @@ pub fn layer_query_url(layer_id: u32) -> String {
 
 pub fn parse_current_storms(bytes: &[u8]) -> anyhow::Result<Vec<StormInfo>> {
     let root: Value = serde_json::from_slice(bytes).context("parsing CurrentStorms.json")?;
-    let storms = root
-        .get("activeStorms")
-        .and_then(Value::as_array)
-        .context("CurrentStorms.json has no activeStorms array")?;
+    let storms =
+        root.get("activeStorms").and_then(Value::as_array).context("CurrentStorms.json has no activeStorms array")?;
     Ok(storms
         .iter()
         .filter_map(|raw| {

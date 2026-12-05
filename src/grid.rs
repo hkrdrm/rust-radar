@@ -58,9 +58,7 @@ pub struct Grid {
 impl Grid {
     pub fn from_grib2_gz(gz: &[u8]) -> anyhow::Result<Grid> {
         let mut raw = Vec::new();
-        flate2::read::GzDecoder::new(gz)
-            .read_to_end(&mut raw)
-            .context("decompressing gzip")?;
+        flate2::read::GzDecoder::new(gz).read_to_end(&mut raw).context("decompressing gzip")?;
         Grid::from_grib2(&raw)
     }
 
@@ -76,13 +74,9 @@ impl Grid {
         let (_, lon1) = points.next().context("grid has one point")?;
         // Index `nx` is the first cell of row 1; two points are already consumed.
         let (lat_row1, _) = points.nth(nx - 2).context("grid has one row")?;
-        let decoder = grib::Grib2SubmessageDecoder::from(sub)
-            .map_err(|e| anyhow!("creating decoder: {e}"))?;
-        let values: Vec<u8> = decoder
-            .dispatch()
-            .map_err(|e| anyhow!("decoding values: {e}"))?
-            .map(encode_dbz)
-            .collect();
+        let decoder = grib::Grib2SubmessageDecoder::from(sub).map_err(|e| anyhow!("creating decoder: {e}"))?;
+        let values: Vec<u8> =
+            decoder.dispatch().map_err(|e| anyhow!("decoding values: {e}"))?.map(encode_dbz).collect();
         if values.len() != nx * ny {
             bail!("expected {} values, got {}", nx * ny, values.len());
         }
@@ -110,8 +104,7 @@ impl Grid {
             return None;
         }
         let (cols, rows) = (first_col as usize..=last_col as usize, first_row as usize..=last_row as usize);
-        rows.flat_map(|r| self.values[r * self.nx..][cols.clone()].iter().copied())
-            .max_by_key(|&v| strength(v))
+        rows.flat_map(|r| self.values[r * self.nx..][cols.clone()].iter().copied()).max_by_key(|&v| strength(v))
     }
 
     pub fn bounds(&self) -> (f64, f64, f64, f64) {
@@ -141,10 +134,7 @@ mod tests {
             lon0: -90.0,
             dlat: 1.0,
             dlon: 1.0,
-            values: vec![
-                encode_dbz(10.0), encode_dbz(20.0), NO_COVERAGE,
-                encode_dbz(30.0), NO_DATA, encode_dbz(50.0),
-            ],
+            values: vec![encode_dbz(10.0), encode_dbz(20.0), NO_COVERAGE, encode_dbz(30.0), NO_DATA, encode_dbz(50.0)],
         }
     }
 
@@ -178,7 +168,8 @@ mod tests {
         // Whole grid: strongest echo wins.
         assert_eq!(g.strongest_in(30.5, 28.5, -90.5, -87.5), Some(encode_dbz(50.0)));
         // Only the no-coverage cell and the clear cell (column -88 top, column -89 bottom).
-        let only = Grid { values: vec![NO_COVERAGE, NO_DATA, NO_COVERAGE, NO_COVERAGE, NO_COVERAGE, NO_COVERAGE], ..tiny() };
+        let only =
+            Grid { values: vec![NO_COVERAGE, NO_DATA, NO_COVERAGE, NO_COVERAGE, NO_COVERAGE, NO_COVERAGE], ..tiny() };
         assert_eq!(only.strongest_in(30.5, 28.5, -90.5, -87.5), Some(NO_DATA));
         let none = Grid { values: vec![NO_COVERAGE; 6], ..tiny() };
         assert_eq!(none.strongest_in(30.5, 28.5, -90.5, -87.5), Some(NO_COVERAGE));
