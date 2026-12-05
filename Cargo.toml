@@ -2,6 +2,13 @@
 name = "rust-radar"
 version = "0.1.0"
 edition = "2021"
+description = "Self-hosted live US radar and hurricane tracker (NOAA MRMS + NHC) with replay"
+license = "MIT"
+repository = "https://github.com/hkrdrm/rust-radar"
+readme = "README.md"
+keywords = ["weather", "radar", "hurricane", "noaa", "maplibre"]
+categories = ["science::geo", "web-programming::http-server"]
+publish = false
 
 [dependencies]
 anyhow = "1"
