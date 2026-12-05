@@ -1,7 +1,7 @@
 # rust-radar — Design
 
 Date: 2026-10-08
-Status: Draft for review
+Status: implemented. Written before the code; the code is the source of truth where they differ.
 
 ## Purpose
 

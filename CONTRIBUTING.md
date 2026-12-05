@@ -13,6 +13,7 @@ spend time on it.
 | `tests/`   | Rust integration tests; `tests/fixtures/` holds recorded NOAA data         |
 | `desktop/` | Tauri Linux app that runs the server in-process. Separate Cargo workspace  |
 | `deploy/`  | Scripts and config for running the server behind nginx on Ubuntu           |
+| `docs/design/` | Design notes explaining why the server and desktop app work the way they do |
 
 ## Build and test
 
