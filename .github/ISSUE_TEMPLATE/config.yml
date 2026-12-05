@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Official hurricane forecasts and warnings
+    url: https://www.nhc.noaa.gov/
+    about: rust-radar is unofficial. For safety decisions, use the National Hurricane Center and local officials.

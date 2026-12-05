@@ -1,0 +1,19 @@
+name: Feature request
+description: Suggest an idea or a new data source
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What would you like to do that you can't today?
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: How do you picture it working?
+  - type: textarea
+    id: data
+    attributes:
+      label: Data source (if any)
+      description: Link to the public feed or service it would use, and its terms of use if you know them.
