@@ -1,0 +1,101 @@
+# Push a tag like v0.1.0 to build everything and publish a GitHub Release.
+# Pull requests that change this file build the same artifacts without publishing.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  pull_request:
+    paths: [.github/workflows/release.yml]
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: v
+        name: Check the tag matches every version number
+        run: |
+          server=$(grep -m1 '^version' Cargo.toml | cut -d'"' -f2)
+          desktop=$(grep -m1 '^version' desktop/Cargo.toml | cut -d'"' -f2)
+          tauri=$(jq -r .version desktop/tauri.conf.json)
+          echo "Cargo.toml $server, desktop/Cargo.toml $desktop, tauri.conf.json $tauri"
+          [[ $server == "$desktop" && $server == "$tauri" ]] || { echo "::error::version numbers differ"; exit 1; }
+          if [[ $GITHUB_REF == refs/tags/* && ${GITHUB_REF_NAME#v} != "$server" ]]; then
+            echo "::error::tag $GITHUB_REF_NAME does not match version $server"; exit 1
+          fi
+          echo "version=$server" >> "$GITHUB_OUTPUT"
+
+  server:
+    needs: version
+    runs-on: ubuntu-latest
+    env:
+      TARGET: x86_64-unknown-linux-musl
+      # ring compiles a little C; the host gcc builds it fine for a static x86_64 binary (as in deploy/deploy.sh).
+      CC_x86_64_unknown_linux_musl: gcc
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-unknown-linux-musl
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo build --release --locked --target "$TARGET"
+      - name: Package
+        run: |
+          name=rust-radar-${{ needs.version.outputs.version }}-x86_64-linux
+          mkdir -p "dist/$name"
+          cp "target/$TARGET/release/rust-radar" rust-radar.toml LICENSE README.md "dist/$name/"
+          cp -r web "dist/$name/web"
+          rm -f "dist/$name"/web/*.test.js
+          tar -C dist -czf "dist/$name.tar.gz" "$name"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: server
+          path: dist/*.tar.gz
+
+  desktop:
+    needs: version
+    runs-on: ubuntu-22.04 # older glibc, so the .deb and AppImage run on more distros
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: desktop
+      - run: cargo install tauri-cli --version '^2' --locked
+      - run: cargo tauri build
+        working-directory: desktop
+      - uses: actions/upload-artifact@v4
+        with:
+          name: desktop
+          path: |
+            desktop/target/release/bundle/deb/*.deb
+            desktop/target/release/bundle/appimage/*.AppImage
+
+  publish:
+    if: startsWith(github.ref, 'refs/tags/')
+    needs: [server, desktop]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Checksums
+        run: cd dist && sha256sum * > SHA256SUMS
+      - run: gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --generate-notes dist/*
+        env:
+          GH_TOKEN: ${{ github.token }}
