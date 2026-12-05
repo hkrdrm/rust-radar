@@ -4,6 +4,8 @@ A local hurricane tracker. It pulls NOAA MRMS composite radar (about every
 2 minutes) and National Hurricane Center storm data. It keeps a rolling 72-hour
 archive and serves a zoomable, clickable map with live view and replay.
 
+![rust-radar: live radar over GOES GeoColor satellite imagery, with the replay slider along the bottom](docs/screenshot.jpg)
+
 > **Not an official source.** rust-radar is an unofficial hobby project with no
 > connection to NOAA, the National Hurricane Center or NASA. Data can be late,
 > incomplete or wrong. For safety decisions, follow the
