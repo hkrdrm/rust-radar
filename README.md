@@ -60,3 +60,7 @@ and `desktop/target/release/bundle/appimage/*.AppImage` (run directly).
   (`port` and `web_dir` are ignored — the app picks those; it uses port 47801 when free so the
   page remembers your choices between launches).
 - For development: `cd desktop && cargo run`.
+
+## License
+
+[MIT](LICENSE)
