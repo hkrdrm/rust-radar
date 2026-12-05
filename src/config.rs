@@ -65,22 +65,37 @@ pub struct Cli {
 impl Config {
     pub fn load(cli: &Cli) -> anyhow::Result<Config> {
         let mut config = match std::fs::read_to_string(&cli.config) {
-            Ok(text) => toml::from_str(&text)
-                .with_context(|| format!("parsing {}", cli.config.display()))?,
+            Ok(text) => toml::from_str(&text).with_context(|| format!("parsing {}", cli.config.display()))?,
             Err(e) if e.kind() == std::io::ErrorKind::NotFound => Config::default(),
-            Err(e) => {
-                return Err(e).with_context(|| format!("reading {}", cli.config.display()))
-            }
+            Err(e) => return Err(e).with_context(|| format!("reading {}", cli.config.display())),
         };
-        if let Some(v) = cli.port { config.port = v; }
-        if let Some(v) = &cli.archive_dir { config.archive_dir = v.clone(); }
-        if let Some(v) = &cli.web_dir { config.web_dir = v.clone(); }
-        if let Some(v) = cli.retention_hours { config.retention_hours = v; }
-        if let Some(v) = cli.backfill_hours { config.backfill_hours = v; }
-        if let Some(v) = cli.mrms_poll_secs { config.mrms_poll_secs = v; }
-        if let Some(v) = cli.nhc_poll_secs { config.nhc_poll_secs = v; }
-        if let Some(v) = cli.decoded_cache_frames { config.decoded_cache_frames = v; }
-        if let Some(v) = &cli.basemap_style { config.basemap_style = v.clone(); }
+        if let Some(v) = cli.port {
+            config.port = v;
+        }
+        if let Some(v) = &cli.archive_dir {
+            config.archive_dir = v.clone();
+        }
+        if let Some(v) = &cli.web_dir {
+            config.web_dir = v.clone();
+        }
+        if let Some(v) = cli.retention_hours {
+            config.retention_hours = v;
+        }
+        if let Some(v) = cli.backfill_hours {
+            config.backfill_hours = v;
+        }
+        if let Some(v) = cli.mrms_poll_secs {
+            config.mrms_poll_secs = v;
+        }
+        if let Some(v) = cli.nhc_poll_secs {
+            config.nhc_poll_secs = v;
+        }
+        if let Some(v) = cli.decoded_cache_frames {
+            config.decoded_cache_frames = v;
+        }
+        if let Some(v) = &cli.basemap_style {
+            config.basemap_style = v.clone();
+        }
         config.validate()?;
         Ok(config)
     }
@@ -128,13 +143,7 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let path = dir.path().join("c.toml");
         std::fs::write(&path, "port = 9000\nretention_hours = 24\n").unwrap();
-        let c = Config::load(&cli(&[
-            "--config",
-            path.to_str().unwrap(),
-            "--retention-hours",
-            "48",
-        ]))
-        .unwrap();
+        let c = Config::load(&cli(&["--config", path.to_str().unwrap(), "--retention-hours", "48"])).unwrap();
         assert_eq!(c.port, 9000);
         assert_eq!(c.retention_hours, 48);
         assert_eq!(c.nhc_poll_secs, 300);
@@ -166,9 +175,8 @@ mod tests {
         let missing = "/nonexistent/rust-radar.toml";
         assert!(Config::load(&cli(&["--config", missing, "--decoded-cache-frames", "0"])).is_err());
         assert!(Config::load(&cli(&["--config", missing, "--mrms-poll-secs", "0"])).is_err());
-        assert!(Config::load(&cli(&[
-            "--config", missing, "--backfill-hours", "100", "--retention-hours", "24",
-        ]))
-        .is_err());
+        assert!(
+            Config::load(&cli(&["--config", missing, "--backfill-hours", "100", "--retention-hours", "24",])).is_err()
+        );
     }
 }

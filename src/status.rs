@@ -97,10 +97,7 @@ mod tests {
         let at = Utc.with_ymd_and_hms(2026, 10, 8, 17, 0, 0).unwrap();
         status.success("mrms", at);
         let snap = status.snapshot();
-        assert_eq!(
-            snap["mrms"],
-            SourceStatus { last_success: Some(at), last_error: None, consecutive_failures: 0 }
-        );
+        assert_eq!(snap["mrms"], SourceStatus { last_success: Some(at), last_error: None, consecutive_failures: 0 });
     }
 
     #[tokio::test]

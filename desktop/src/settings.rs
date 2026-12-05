@@ -9,16 +9,14 @@ pub fn load(config_file: &Path, data_dir: &Path, web_dir: &Path) -> anyhow::Resu
     let mut table = defaults(data_dir);
     match std::fs::read_to_string(config_file) {
         Ok(text) => {
-            let file: toml::Table =
-                text.parse().with_context(|| format!("parsing {}", config_file.display()))?;
+            let file: toml::Table = text.parse().with_context(|| format!("parsing {}", config_file.display()))?;
             table.extend(file);
         }
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
         Err(e) => return Err(e).with_context(|| format!("reading {}", config_file.display())),
     }
-    let mut config: Config = toml::Value::Table(table)
-        .try_into()
-        .with_context(|| format!("in {}", config_file.display()))?;
+    let mut config: Config =
+        toml::Value::Table(table).try_into().with_context(|| format!("in {}", config_file.display()))?;
     config.port = 0;
     config.web_dir = web_dir.to_path_buf();
     config.validate().with_context(|| format!("in {}", config_file.display()))?;
@@ -40,12 +38,19 @@ mod tests {
     use super::*;
     use std::path::PathBuf;
 
-    struct Dirs { _tmp: tempfile::TempDir, file: PathBuf, data: PathBuf, web: PathBuf }
+    struct Dirs {
+        _tmp: tempfile::TempDir,
+        file: PathBuf,
+        data: PathBuf,
+        web: PathBuf,
+    }
 
     fn dirs(contents: Option<&str>) -> Dirs {
         let tmp = tempfile::tempdir().unwrap();
         let file = tmp.path().join("rust-radar.toml");
-        if let Some(c) = contents { std::fs::write(&file, c).unwrap(); }
+        if let Some(c) = contents {
+            std::fs::write(&file, c).unwrap();
+        }
         Dirs { data: tmp.path().join("data"), web: tmp.path().join("web"), file, _tmp: tmp }
     }
 

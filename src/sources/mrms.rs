@@ -94,7 +94,12 @@ pub async fn poll_once(
 }
 
 /// Fills gaps in the last `hours` from S3. Individual frame failures are logged and skipped.
-pub async fn backfill(fetcher: &dyn Fetcher, archive: &Arc<MrmsArchive>, now: DateTime<Utc>, hours: u64) -> anyhow::Result<usize> {
+pub async fn backfill(
+    fetcher: &dyn Fetcher,
+    archive: &Arc<MrmsArchive>,
+    now: DateTime<Utc>,
+    hours: u64,
+) -> anyhow::Result<usize> {
     let start = now - chrono::Duration::hours(hours as i64);
     let mut stored = 0;
     for day in days_in_window(start, now) {

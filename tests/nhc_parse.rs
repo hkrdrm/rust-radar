@@ -1,6 +1,6 @@
 use chrono::{TimeZone, Utc};
-use serde_json::json;
 use rust_radar::sources::nhc::*;
+use serde_json::json;
 
 const CURRENT_STORMS: &str = r#"{"activeStorms":[
  {"id":"al092026","binNumber":"AT4","name":"Isaias","classification":"HU","intensity":"75","pressure":"975",
@@ -27,7 +27,10 @@ fn parses_storms_leniently_and_skips_malformed() {
     assert_eq!((isaias.lat, isaias.lon), (23.7, -90.2));
     assert_eq!(isaias.advisory_num, "008");
     assert_eq!(isaias.issuance, Utc.with_ymd_and_hms(2026, 10, 8, 15, 0, 0).unwrap());
-    assert_eq!(isaias.forecast_zip_url.as_deref(), Some("https://www.nhc.noaa.gov/gis/forecast/archive/al092026_5day_008.zip"));
+    assert_eq!(
+        isaias.forecast_zip_url.as_deref(),
+        Some("https://www.nhc.noaa.gov/gis/forecast/archive/al092026_5day_008.zip")
+    );
 
     let rosa = &storms[1];
     assert_eq!(rosa.id, "ep182026", "ids are lower-cased");
@@ -48,8 +51,20 @@ fn empty_and_invalid_feeds() {
 
 #[test]
 fn saffir_simpson_categories() {
-    let cases = [(33, "TD"), (34, "TS"), (63, "TS"), (64, "1"), (82, "1"), (83, "2"), (95, "2"),
-                 (96, "3"), (112, "3"), (113, "4"), (136, "4"), (137, "5")];
+    let cases = [
+        (33, "TD"),
+        (34, "TS"),
+        (63, "TS"),
+        (64, "1"),
+        (82, "1"),
+        (83, "2"),
+        (95, "2"),
+        (96, "3"),
+        (112, "3"),
+        (113, "4"),
+        (136, "4"),
+        (137, "5"),
+    ];
     for (kt, expected) in cases {
         assert_eq!(category(kt), expected, "{kt} kt");
     }

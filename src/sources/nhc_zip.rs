@@ -10,11 +10,8 @@ use shapefile::{PolygonRing, Shape};
 use crate::sources::nhc::tag_features;
 
 /// Shapefile name suffix inside the zip -> our layer tag.
-const ZIP_LAYERS: [(&str, &str); 3] = [
-    ("_5day_pgn", "cone"),
-    ("_5day_lin", "forecast_track"),
-    ("_5day_pts", "forecast_points"),
-];
+const ZIP_LAYERS: [(&str, &str); 3] =
+    [("_5day_pgn", "cone"), ("_5day_lin", "forecast_track"), ("_5day_pts", "forecast_points")];
 
 pub fn features_from_zip(bytes: &[u8], storm_id: &str) -> anyhow::Result<Vec<Value>> {
     let mut zip = zip::ZipArchive::new(Cursor::new(bytes)).context("opening advisory zip")?;
@@ -23,7 +20,8 @@ pub fn features_from_zip(bytes: &[u8], storm_id: &str) -> anyhow::Result<Vec<Val
         let shp = read_entry(&mut zip, &format!("{suffix}.shp"))?;
         let dbf = read_entry(&mut zip, &format!("{suffix}.dbf"))?;
         let shapes = shapefile::ShapeReader::new(Cursor::new(shp)).with_context(|| format!("reading {suffix}.shp"))?;
-        let records = shapefile::dbase::Reader::new(Cursor::new(dbf)).with_context(|| format!("reading {suffix}.dbf"))?;
+        let records =
+            shapefile::dbase::Reader::new(Cursor::new(dbf)).with_context(|| format!("reading {suffix}.dbf"))?;
         let mut reader = shapefile::Reader::new(shapes, records);
         let mut features = Vec::new();
         for item in reader.iter_shapes_and_records() {
@@ -57,13 +55,19 @@ trait Xy {
     fn xy(&self) -> [f64; 2];
 }
 impl Xy for shapefile::Point {
-    fn xy(&self) -> [f64; 2] { [self.x, self.y] }
+    fn xy(&self) -> [f64; 2] {
+        [self.x, self.y]
+    }
 }
 impl Xy for shapefile::PointM {
-    fn xy(&self) -> [f64; 2] { [self.x, self.y] }
+    fn xy(&self) -> [f64; 2] {
+        [self.x, self.y]
+    }
 }
 impl Xy for shapefile::PointZ {
-    fn xy(&self) -> [f64; 2] { [self.x, self.y] }
+    fn xy(&self) -> [f64; 2] {
+        [self.x, self.y]
+    }
 }
 
 fn coords<P: Xy>(points: &[P]) -> Vec<[f64; 2]> {
