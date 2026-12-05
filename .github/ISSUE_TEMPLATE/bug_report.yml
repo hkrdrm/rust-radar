@@ -1,0 +1,47 @@
+name: Bug report
+description: Something is broken or wrong on the map
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Start the server / open the desktop app
+        2. ...
+  - type: dropdown
+    id: how
+    attributes:
+      label: How are you running it?
+      options:
+        - Server (cargo run / binary)
+        - Server behind nginx (deploy/)
+        - Desktop app (.deb)
+        - Desktop app (AppImage)
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version or commit
+      placeholder: e.g. 0.1.0 or the output of `git rev-parse --short HEAD`
+  - type: input
+    id: os
+    attributes:
+      label: OS and browser
+      placeholder: e.g. Ubuntu 24.04, Firefox 133
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: >
+        Server: the terminal output (run with `RUST_LOG=debug` for more).
+        Desktop app: `~/.local/share/rust-radar/rust-radar.log`.
+        Remove anything you don't want to share.
+      render: text
