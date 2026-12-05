@@ -84,7 +84,6 @@ jobs:
             desktop/target/release/bundle/appimage/*.AppImage
 
   publish:
-    if: startsWith(github.ref, 'refs/tags/')
     needs: [server, desktop]
     runs-on: ubuntu-latest
     permissions:
@@ -92,10 +91,16 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          path: dist
+          path: artifacts
           merge-multiple: true
-      - name: Checksums
-        run: cd dist && sha256sum * > SHA256SUMS
-      - run: gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --generate-notes dist/*
+      - name: Flatten and checksum
+        # The desktop artifact keeps its deb/ and appimage/ folders; a release takes plain files.
+        run: |
+          mkdir dist
+          find artifacts -type f -exec mv -t dist {} +
+          cd dist && sha256sum -- * > SHA256SUMS && cat SHA256SUMS
+      - name: Publish release
+        if: startsWith(github.ref, 'refs/tags/')
+        run: gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --generate-notes dist/*
         env:
           GH_TOKEN: ${{ github.token }}
