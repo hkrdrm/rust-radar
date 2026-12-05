@@ -1,6 +1,6 @@
 # rust-radar desktop app — design
 
-Date: 2026-10-09. Status: approved in conversation; awaiting review of this written spec.
+Date: 2026-10-09. Status: implemented. Written before the code; the code is the source of truth where they differ.
 
 ## Goal
 
