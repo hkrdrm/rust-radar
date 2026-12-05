@@ -21,7 +21,8 @@ impl HttpFetcher {
     pub fn new() -> anyhow::Result<HttpFetcher> {
         let client = reqwest::Client::builder()
             .timeout(Duration::from_secs(60))
-            .user_agent("rust-radar/0.1 (personal hurricane tracker)")
+            // Data providers ask automated clients to identify themselves and how to find out more.
+            .user_agent(concat!("rust-radar/", env!("CARGO_PKG_VERSION"), " (+https://github.com/hkrdrm/rust-radar)"))
             .build()
             .context("building HTTP client")?;
         Ok(HttpFetcher { client })

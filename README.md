@@ -4,6 +4,12 @@ A local hurricane tracker. It pulls NOAA MRMS composite radar (about every
 2 minutes) and National Hurricane Center storm data. It keeps a rolling 72-hour
 archive and serves a zoomable, clickable map with live view and replay.
 
+> **Not an official source.** rust-radar is an unofficial hobby project with no
+> connection to NOAA, the National Hurricane Center or NASA. Data can be late,
+> incomplete or wrong. For safety decisions, follow the
+> [National Hurricane Center](https://www.nhc.noaa.gov/), your local
+> [National Weather Service office](https://www.weather.gov/) and local officials.
+
 ## Run
 
 ```bash

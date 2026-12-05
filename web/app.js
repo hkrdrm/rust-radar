@@ -10,6 +10,11 @@ const satelliteStyle = () => $('satellite').value; // 'off', 'infrared' or 'geoc
 const satSources = (style) => [`sat-${style}-west`, `sat-${style}-east`];
 const satAvailability = new Map(); // "style|time" -> Promise<boolean>
 
+// Shown by MapLibre's attribution control next to the basemap's own credit.
+const RADAR_ATTRIBUTION = '<a href="https://www.nssl.noaa.gov/projects/mrms/" target="_blank">NOAA MRMS</a>';
+const STORMS_ATTRIBUTION = '<a href="https://www.nhc.noaa.gov/" target="_blank">NOAA NHC</a>';
+const SATELLITE_ATTRIBUTION =
+  'Satellite: <a href="https://earthdata.nasa.gov/gibs" target="_blank">NASA GIBS</a> / NOAA GOES';
 const tileUrl = (time) => `/tiles/${encodeURIComponent(time)}/{z}/{x}/{y}.png`;
 const currentTime = () => state.frames[state.index];
 const isLayer = (name) => ['==', ['get', 'layer'], name];
@@ -48,17 +53,20 @@ function addLayers(map) {
       [westId, west, [-180, -85, GOES_SPLIT_LON, 85]],
       [eastId, east, [GOES_SPLIT_LON, -85, 180, 85]],
     ]) {
-      map.addSource(id, { type: 'raster', tiles: [gibsTileUrl(layer, placeholderTime, maxzoom)], tileSize: 256, maxzoom, bounds });
+      map.addSource(id, { type: 'raster', tiles: [gibsTileUrl(layer, placeholderTime, maxzoom)], tileSize: 256, maxzoom, bounds,
+        attribution: SATELLITE_ATTRIBUTION });
       map.addLayer({ id, type: 'raster', source: id, layout: { visibility: 'none' },
         paint: { 'raster-fade-duration': 0 } }, firstLine);
     }
   }
 
-  map.addSource('radar', { type: 'raster', tiles: [tileUrl('latest')], tileSize: 256, maxzoom: 10 });
+  map.addSource('radar', { type: 'raster', tiles: [tileUrl('latest')], tileSize: 256, maxzoom: 10,
+    attribution: RADAR_ATTRIBUTION });
   map.addLayer({ id: 'radar', type: 'raster', source: 'radar',
     paint: { 'raster-opacity': Number($('opacity').value), 'raster-fade-duration': 0 } }, firstSymbol);
 
-  map.addSource('storms', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
+  map.addSource('storms', { type: 'geojson', data: { type: 'FeatureCollection', features: [] },
+    attribution: STORMS_ATTRIBUTION });
   map.addLayer({ id: 'storm-cone', type: 'fill', source: 'storms', filter: isLayer('cone'),
     paint: { 'fill-color': '#ffffff', 'fill-opacity': 0.12 } });
   map.addLayer({ id: 'storm-cone-outline', type: 'line', source: 'storms', filter: isLayer('cone'),
