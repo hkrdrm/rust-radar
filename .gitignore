@@ -3,3 +3,4 @@
 /deploy/.env
 /desktop/gen/
 /desktop/target/
+/.claude/
